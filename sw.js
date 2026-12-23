@@ -1,15 +1,23 @@
 // رفيق التثبيت v7.2.0 — Service Worker (Network-First 3s Timeout + Cache-Fallback)
-const APP_SW_VERSION = '7.7.0';
-const CACHE_NAME = 'rafiq-altathbit-v7.7.0';
+const APP_SW_VERSION = '8.1.0';
+const CACHE_NAME = 'rafiq-altathbit-v8.1.0';
 const FONT_CACHE = 'rafiq-altathbit-fonts-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=7.7.0',
-  './data.js?v=7.7.0',
-  './engine.js?v=7.7.0',
-  './storage.js?v=7.7.0',
-  './app.js?v=7.7.0',
+  './style.css?v=8.1.0',
+  './data.js?v=8.1.0',
+  './engine.js?v=8.1.0',
+  './storage.js?v=8.1.0',
+  './app-core.js?v=8.1.0',
+  './app-onboarding.js?v=8.1.0',
+  './app-review.js?v=8.1.0',
+  './app-home.js?v=8.1.0',
+  './app-solid.js?v=8.1.0',
+  './app-tools.js?v=8.1.0',
+  './app.js?v=8.1.0',
+  './ui-compact.js?v=8.1.0',
+  './coach.js?v=8.1.0',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

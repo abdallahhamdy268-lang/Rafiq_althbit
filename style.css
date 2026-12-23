@@ -1823,3 +1823,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent-mid); height: 8px;
     max-height: 175px;
   }
 }
+
+.alert-banner div strong { display: inline; }
+.coach { background: var(--bg-card); border: 1px solid var(--accent-mid); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.coach h3 { margin: 0 0 6px; color: var(--accent-hi); }
+.coach-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.coach-row .btn { width: auto; min-width: 48px; min-height: 44px; }
+.coach-row span { flex: 1; min-width: 140px; }
+.coach-note { color: var(--text-muted); font-size: 0.85rem; }
+.coach-bar { display: flex; height: 10px; border-radius: 9px; overflow: hidden; margin-top: 12px; }
+.fold1 > :nth-child(n+2):not(.fold-btn), .fold2 > :nth-child(n+3):not(.fold-btn) { display: none !important; }
+.fold-btn { grid-column: 1 / -1; width: 100%; min-height: 40px; margin-top: 6px; background: none; border: 0; color: var(--accent-hi); font: inherit; cursor: pointer; }

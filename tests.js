@@ -222,13 +222,15 @@ test('٧. الترحيل من v6 وv7 إلى v7.2 بدون مضاعفة loggedPa
   assert.strictEqual(resJ.donePages, 7);
 });
 
+function readApp() { return ['app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'); }
+
 // 8. HTML, CSS, SW, Manifest & App Integrity checks
 test('٨. سلامة index.html وstyle.css وmanifest.json وsw.js (بدون نجوم، بدون UTC، بدون IDs مكررة)', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-  const allJs = ['data.js', 'engine.js', 'storage.js', 'app.js', 'sw.js']
+  const allJs = ['data.js', 'engine.js', 'storage.js', 'app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js', 'sw.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -252,7 +254,7 @@ test('٨. سلامة index.html وstyle.css وmanifest.json وsw.js (بدون ن
 
 // 9. App-level unit checks (clearLogMutAndNote preserves note, mergeGroupPassages, graduateSurahToOldSolid, archiveWeek no-duplicate, A4 hasUrgent)
 test('٩. دوال app.js: حفظ الملاحظة عند مسح المتشابهة + دمج مقاطع التثبيت + ترقية السورة + منع أرشفة مكررة في نفس اليوم', () => {
-  const appCode = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const appCode = readApp();
   const clearFnMatch = appCode.match(/function clearLogMutAndNote\([\s\S]*?\n\}/);
   assert(clearFnMatch, 'clearLogMutAndNote موجودة');
   assert(clearFnMatch[0].includes('mutDismissed = true'), 'clearLogMutAndNote تحفظ mutDismissed = true');
@@ -271,7 +273,7 @@ test('٩. دوال app.js: حفظ الملاحظة عند مسح المتشاب�
 test('١٠. دعم دوران الشاشة (orientation: any) + مراجعة القديم بالسور الجزئية والدورة المتواصلة', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   assert.strictEqual(manifest.orientation, 'any', 'يجب أن يدعم manifest.json الدوران الحر orientation: any');
-  const appCode = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const appCode = readApp();
   assert(appCode.includes('reviewedSurahsInCycle'), 'حفظ السور المراجعة جزئياً داخل الدورة');
   assert(appCode.includes('function toggleReviewedSurah('), 'دالة تحديد السورة المراجعة اليوم');
   assert(appCode.includes('function selectAllSurahsInReview('), 'زر تحديد الجزء كاملاً');
@@ -280,7 +282,7 @@ test('١٠. دعم دوران الشاشة (orientation: any) + مراجعة ا�
 
 // 11. v7.5 1-tap inline Surah review + automatic SM-2 rating + decluttered UI
 test('١١. أتمتة تثبيت القديم بضغطة واحدة والتقييم التلقائي وتقليص الأزرار المكررة', () => {
-  const appCode = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const appCode = readApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert(appCode.includes('function quickReviewSurahInJuz('), 'quickReviewSurahInJuz موجودة');
   assert(appCode.includes('function computeAutoRatingFromWeakCount('), 'التقييم التلقائي موجود');
@@ -292,7 +294,7 @@ test('١١. أتمتة تثبيت القديم بضغطة واحدة والتق�
 
 // 12. v7.7 7-day Trash bin (soft delete, restore, 7-day auto-purge) + Unmerge passages
 test('١٢. سلة المحذوفات في تثبيت الجديد (استرجاع + حذف تلقائي بعد ٧ أيام) وفك الدمج', () => {
-  const appCode = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const appCode = readApp();
   const stCode = fs.readFileSync(path.join(ROOT, 'storage.js'), 'utf8');
   assert(stCode.includes('solidTrash'), 'حقل solidTrash معرّف في storage.js');
   assert(appCode.includes('function purgeExpiredSolidTrash('), 'دالة التنظيف التلقائي بعد ٧ أيام موجودة');

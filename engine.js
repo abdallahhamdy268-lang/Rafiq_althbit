@@ -459,7 +459,10 @@ function buildLiveSchedule(profile, juzList, activeRevJuzNum, activeNewSurahNum,
     const isMq = maqraaDays.includes(dm.id);
     const nextDay = DAYS_META[(idx + 1) % 7];
     const isPrepDay = !isKhatim && hasMaqraa && maqraaDays.includes(nextDay.id);
+    const cursorBefore = revPageCursor;
     const revDesc = getDistinctRevTask(idx);
+    // يوم الحفظ الجديد لا يستهلك صفحات مراجعة (كان يقفز فوق صفحات)
+    if (!isKhatim && (hasMaqraa ? isPrepDay : (dm.id === 'sun' || dm.id === 'wed'))) revPageCursor = cursorBefore;
 
     let mainText = '';
     let secondText = '';
