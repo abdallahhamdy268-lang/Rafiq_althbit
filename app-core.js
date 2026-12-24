@@ -101,11 +101,42 @@ function applyCustomPalette(bgHex, accentHex) {
   if (meta) meta.setAttribute('content', bgHex);
 }
 
+function triggerHaptic(kind = 'tap') {
+  try {
+    if (typeof state !== 'undefined' && state.profile && state.profile.haptics === false) return;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(kind === 'gold' ? [16, 45, 22] : [12]);
+    }
+  } catch (e) {}
+}
+
+function getAmbientTimeSlot() {
+  const h = new Date().getHours();
+  if (h >= 4 && h < 7) return 'fajr';
+  if (h >= 7 && h < 17) return 'day';
+  return 'evening';
+}
+
+function applyUxPreferences() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  const p = (typeof state !== 'undefined' && state.profile) ? state.profile : {};
+  const scale = ['normal', 'large', 'xlarge'].includes(p.fontScale) ? p.fontScale : 'normal';
+  document.documentElement.setAttribute('data-font-scale', scale);
+  document.documentElement.setAttribute('data-calm-hints', p.calmHints ? 'true' : 'false');
+  if (p.ambientTime) {
+    document.documentElement.setAttribute('data-ambient-time', getAmbientTimeSlot());
+  } else {
+    document.documentElement.removeAttribute('data-ambient-time');
+  }
+}
+
 function applyTheme(themeId, customColors) {
   if (themeId === 'custom') {
     const cc = customColors || state.profile.customColors || { bg: '#00112B', accent: '#D0A151' };
     document.documentElement.setAttribute('data-theme', 'custom');
     applyCustomPalette(cc.bg, cc.accent);
+    applyUxPreferences();
     return;
   }
   clearCustomCssVars();
@@ -113,6 +144,7 @@ function applyTheme(themeId, customColors) {
   document.documentElement.setAttribute('data-theme', t.id);
   const meta = document.getElementById('metaThemeColor');
   if (meta) meta.setAttribute('content', t.meta);
+  applyUxPreferences();
 }
 
 // ================= APP RUNTIME STATE =================

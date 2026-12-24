@@ -222,7 +222,7 @@ test('٧. الترحيل من v6 وv7 إلى v7.2 بدون مضاعفة loggedPa
   assert.strictEqual(resJ.donePages, 7);
 });
 
-function readApp() { return ['app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'); }
+function readApp() { return ['app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js', 'app-ux.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n'); }
 
 // 8. HTML, CSS, SW, Manifest & App Integrity checks
 test('٨. سلامة index.html وstyle.css وmanifest.json وsw.js (بدون نجوم، بدون UTC، بدون IDs مكررة)', () => {
@@ -230,7 +230,7 @@ test('٨. سلامة index.html وstyle.css وmanifest.json وsw.js (بدون ن
   const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-  const allJs = ['data.js', 'engine.js', 'storage.js', 'app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js', 'sw.js']
+  const allJs = ['data.js', 'engine.js', 'storage.js', 'app-core.js', 'app-onboarding.js', 'app-review.js', 'app-home.js', 'app-solid.js', 'app-tools.js', 'app.js', 'app-ux.js', 'sw.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -301,6 +301,60 @@ test('١٢. سلة المحذوفات في تثبيت الجديد (استرجا
   assert(appCode.includes('function restoreFromSolidTrash('), 'دالة الاسترجاع موجودة');
   assert(appCode.includes('function unmergeGroupPassages('), 'دالة فك الدمج موجودة');
   assert(appCode.includes('return elapsed < 7;'), 'شرط الإبقاء أقل من ٧ أيام والحذف بعدها');
+});
+
+
+// 13. v8.2 Flexible Page Doctor Timer (proportional phases, +5 min, stopwatch, next phase)
+test('١٣. مرونة مؤقت دكتور الصفحة (تقسيم نسبي للمراحل + ٥ دقائق + ساعة مفتوحة + المرحلة التالية)', () => {
+  const toolsCode = fs.readFileSync(path.join(ROOT, 'app-tools.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert(toolsCode.includes('function buildDynamicDoctorPhases('), 'دالة التقسيم النسبي للمراحل موجودة');
+  assert(toolsCode.includes('function extendTimerByMinutes('), 'دالة تمديد الوقت +٥ دقائق موجودة');
+  assert(toolsCode.includes('function toggleStopwatchMode('), 'دالة وضع الساعة المفتوحة موجودة');
+  assert(toolsCode.includes('function nextTimerPhase('), 'دالة الانتقال للمرحلة التالية موجودة');
+  assert(html.includes('id="doctorPresetsRow"') && html.includes('id="doctorStopwatchBtn"'), 'عناصر التحكم المرنة في نافذة المؤقت');
+
+  // Execute buildDynamicDoctorPhases directly in VM
+  const sandbox = {};
+  const fnMatch = toolsCode.match(/function buildDynamicDoctorPhases\([\s\S]*?\n\}/);
+  assert(fnMatch, 'تعريف buildDynamicDoctorPhases سليم');
+  vm.runInNewContext(fnMatch[0], sandbox);
+  for (const mins of [10, 12, 15, 20, 30]) {
+    const cfg = sandbox.buildDynamicDoctorPhases(mins);
+    assert.strictEqual(cfg.phases.length, 4, `يجب وجود 4 مراحل لمدة ${mins} دقيقة`);
+    assert.strictEqual(cfg.total, mins * 60, `المجموع الكلي للثواني يجب أن يطابق ${mins} دقيقة`);
+    assert.strictEqual(cfg.phases[3].end, cfg.total, 'نهاية المرحلة الرابعة تساوي المجموع الكلي');
+  }
+});
+
+// 14. v8.2 Golden Day, Yesterday Catch-Up, Pause Mode & Gentle Progressive Goals
+test('١٤. اليوم الذهبي + شريط الأسبوع + تدارك الأمس + وضع الإجازة/العذر + الأهداف المتدرجة اللطيفة', () => {
+  const uxCode = fs.readFileSync(path.join(ROOT, 'app-ux.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(uxCode.includes('function catchUpYesterday('), 'دالة تدارك الأمس موجودة');
+  assert(uxCode.includes('function togglePauseMode('), 'دالة وضع الإجازة/العذر موجودة');
+  assert(uxCode.includes('function shouldOfferGoalNudge('), 'دالة الاقتراح الأسبوعي اللطيف موجودة');
+  assert(uxCode.includes('function renderWeeklyGoldenStrip('), 'دالة شريط الأيام السبعة موجودة');
+  assert(html.includes('id="weeklyGoldenStrip"') && html.includes('id="pauseModeToggleBtn"'), 'عناصر اليوم الذهبي والإجازة في index.html');
+  assert(sw.includes('app-ux.js?v=8.2.0'), 'sw.js يخزّن app-ux.js في الكاش');
+
+  const st = core.getEmptyState();
+  assert(Array.isArray(st.goldenDays) && Array.isArray(st.pauseDays), 'حقول goldenDays وpauseDays موجودة في الحالة');
+  assert(st.pauseMode && st.pauseMode.active === false, 'حقل pauseMode مهيأ بشكل سليم');
+  assert(st.doctorPrefs && st.doctorPrefs.durationMin === 12, 'حقل doctorPrefs مهيأ بشكل سليم');
+});
+
+// 15. v8.2 WCAG 2.2 AA Accessibility, Font Scale, Ambient Sky & All-Screen Responsive CSS
+test('١٥. إتاحة الوصول (WCAG 2.2 AA) + حجم الخط + تكيّف الشاشات العريضة والأفقية', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert(css.includes('scroll-padding-top'), 'حماية التركيز خلف الهيدر الثابت (WCAG 2.4.11)');
+  assert(css.includes('prefers-reduced-motion: reduce'), 'دعم تقليل الحركة لمن ينزعج منها');
+  assert(css.includes('data-font-scale="large"') && css.includes('data-font-scale="xlarge"'), 'دعم أحجام الخطوط الكبيرة');
+  assert(css.includes('@media (min-width: 960px)'), 'شبكة عمودين متوازنة للشاشات العريضة');
+  assert(html.includes('data-fscale="xlarge"') && html.includes('id="settingHapticsToggle"'), 'أدوات الراحة البصرية وإتاحة الوصول في الإعدادات');
+  assert.strictEqual(core.APP_VERSION, '8.2.0', 'رقم الإصدار محدّث إلى 8.2.0');
 });
 
 console.log(`\nالنتيجة النهائية: اجتاز ${passed} من ${passed + failed} اختباراً.`);

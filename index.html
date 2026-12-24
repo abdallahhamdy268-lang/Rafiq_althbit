@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8.1.0" />
+  <link rel="stylesheet" href="style.css?v=8.2.0" />
 </head>
 <body>
 
@@ -246,13 +246,20 @@
       <!-- 1. TODAY'S TASKS + MERGED SPACED REPETITION DUE ITEMS (TOP PRIORITY) -->
       <div class="card hero-card" id="todayCardWrapper">
         <div class="card-title">
-          <h2>⚡ مهام اليوم (<span class="accent-text" id="todayDayTitle">اليوم</span>)</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2>⚡ مهام اليوم (<span class="accent-text" id="todayDayTitle">اليوم</span>)</h2>
+            <span class="tag tag-gold golden-badge" id="goldenTodayBadge" style="display:none;">● يوم ذهبي</span>
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" id="pauseModeToggleBtn" onclick="togglePauseMode()">إجازة / عذر</button>
             <button type="button" class="btn btn-warn btn-sm" id="busyDayToggleBtn" onclick="toggleBusyDay()">وقتي مضغوط اليوم</button>
             <button type="button" class="btn btn-gold btn-sm" onclick="openTimerModal('doctor')">▶ ابدأ الجلسة</button>
           </div>
         </div>
+        <div id="weeklyGoldenStrip"></div>
+        <div id="pauseModeBanner" style="display:none;"></div>
         <div id="todayTasksContainer"></div>
+        <div id="goalNudgeWrap" style="display:none;"></div>
 
         <!-- Merged Spaced Repetition Due Items inside Today's focus -->
         <div id="dueTodayMergedWrap" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--accent-border);">
@@ -515,6 +522,35 @@
         <div id="remindersList"></div>
       </div>
 
+      <!-- 2b. Accessibility, Font Scale & Calm Comfort (v8.2) -->
+      <div class="card">
+        <div class="card-title">
+          <h2>👁️ الراحة البصرية وإتاحة الوصول</h2>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">حجم الخط (مريح لجميع الأعمار والشاشات)</label>
+          <div class="seg-control" style="margin-bottom:0;">
+            <button type="button" class="seg-btn active" data-fscale="normal" onclick="setFontScale('normal')">عادي</button>
+            <button type="button" class="seg-btn" data-fscale="large" onclick="setFontScale('large')">كبير</button>
+            <button type="button" class="seg-btn" data-fscale="xlarge" onclick="setFontScale('xlarge')">كبير جداً</button>
+          </div>
+        </div>
+        <div class="ux-toggles-list">
+          <label class="ux-toggle-row">
+            <span><strong>اهتزاز لمسي خفيف</strong><small>إحساس لطيف عند إتمام السورة أو اليوم الذهبي</small></span>
+            <input type="checkbox" id="settingHapticsToggle" checked onchange="toggleHapticsSetting(this.checked)" />
+          </label>
+          <label class="ux-toggle-row">
+            <span><strong>جوّ الوقت الهادئ</strong><small>تدرّج خفيف جداً يتغير بلطف بين الفجر والنهار والمساء</small></span>
+            <input type="checkbox" id="settingAmbientToggle" onchange="toggleAmbientTimeSetting(this.checked)" />
+          </label>
+          <label class="ux-toggle-row">
+            <span><strong>مساحة بصرية أهدأ</strong><small>تقصير الشروحات الطويلة داخل البطاقات</small></span>
+            <input type="checkbox" id="settingCalmHintsToggle" onchange="toggleCalmHintsSetting(this.checked)" />
+          </label>
+        </div>
+      </div>
+
       <!-- 3. Color Themes Switcher + Custom Free Palette -->
       <div class="card">
         <div class="card-title">
@@ -560,7 +596,8 @@
         <div class="card-title">
           <h2>👤 ملفي الشخصي والنسخ الاحتياطي</h2>
         </div>
-        <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:11px;" id="profileSummaryLine"></div>
+        <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;" id="profileSummaryLine"></div>
+        <div id="backupHealthNote"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="openOnboarding(true)">تعديل ملفي / إعادة التشخيص</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="handleSmartInstall()">📲 تثبيت التطبيق على الهاتف</button>
@@ -626,12 +663,24 @@
         <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('timerModal')">إغلاق</button>
       </div>
       <div class="seg-control" style="margin-bottom:8px;">
-        <button type="button" class="seg-btn active" id="modeDoctor" onclick="setTimerMode('doctor')">مراجعة (١٢ د)</button>
+        <button type="button" class="seg-btn active" id="modeDoctor" onclick="setTimerMode('doctor')">مراجعة وجه</button>
         <button type="button" class="seg-btn" id="modeLink" onclick="setTimerMode('link')">ربط (٦ د)</button>
         <button type="button" class="seg-btn" id="modeSolid" onclick="setTimerMode('solid')">تثبيت (١٠ د)</button>
       </div>
+      <div class="timer-presets-row" id="doctorPresetsRow" aria-label="اختر مدة جلسة دكتور الصفحة">
+        <button type="button" class="preset-chip" data-dmin="10" onclick="setDoctorDuration(10)">١٠ د</button>
+        <button type="button" class="preset-chip active" data-dmin="12" onclick="setDoctorDuration(12)">١٢ د</button>
+        <button type="button" class="preset-chip" data-dmin="15" onclick="setDoctorDuration(15)">١٥ د</button>
+        <button type="button" class="preset-chip" data-dmin="20" onclick="setDoctorDuration(20)">٢٠ د</button>
+        <button type="button" class="preset-chip" data-dmin="30" onclick="setDoctorDuration(30)">٣٠ د</button>
+        <label class="preset-custom" title="مدة مخصصة بالدقائق">
+          <input type="number" id="doctorCustomMinInput" min="4" max="90" value="12" aria-label="مدة مخصصة بالدقائق" onchange="setDoctorDuration(this.value)" />
+          <span>د</span>
+        </label>
+        <button type="button" class="preset-chip" id="doctorStopwatchBtn" onclick="toggleStopwatchMode()">ساعة مفتوحة</button>
+      </div>
       <div class="timer-display">
-        <div class="timer-clock" id="timerClock">12:00</div>
+        <div class="timer-clock" id="timerClock" dir="ltr">12:00</div>
         <div class="timer-phase-name" id="timerPhaseName">المرحلة ١: الكشف بالقلم الرصاص</div>
         <div class="timer-phase-hint" id="timerPhaseHint">اقرأ الوجه نظراً بصوت مسموع وعلّم على الآيات المتفلتة فقط (دقيقتان)</div>
         <div class="phase-pills" id="doctorPhasePills">
@@ -649,8 +698,10 @@
         <span id="wakeLockStatus" style="font-size:0.76rem; color:var(--text-dim);"></span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-gold" style="flex:1;" id="timerStartBtn" onclick="toggleTimer()">ابدأ الجلسة</button>
-        <button type="button" class="btn btn-outline" onclick="resetTimer()">إعادة ضبط</button>
+        <button type="button" class="btn btn-gold" style="flex:1; min-width:130px;" id="timerStartBtn" onclick="toggleTimer()">ابدأ الجلسة</button>
+        <button type="button" class="btn btn-outline btn-sm" id="timerExtendBtn" onclick="extendTimerByMinutes(5)">+٥ دقائق</button>
+        <button type="button" class="btn btn-outline btn-sm" id="timerNextPhaseBtn" onclick="nextTimerPhase()">المرحلة التالية ⏭</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetTimer()">إعادة ضبط</button>
       </div>
       <div id="timerDoneActionWrap" style="display:none; margin-top:10px;">
         <button type="button" class="btn btn-success btn-block" id="timerDoneActionBtn" onclick="approveTimerPage()">اعتماد الوجه (+١ وجه مراجعة) ✓</button>
@@ -882,17 +933,18 @@
 
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=8.1.0"></script>
-  <script src="engine.js?v=8.1.0"></script>
-  <script src="storage.js?v=8.1.0"></script>
-  <script src="app-core.js?v=8.1.0"></script>
-  <script src="app-onboarding.js?v=8.1.0"></script>
-  <script src="app-review.js?v=8.1.0"></script>
-  <script src="app-home.js?v=8.1.0"></script>
-  <script src="app-solid.js?v=8.1.0"></script>
-  <script src="app-tools.js?v=8.1.0"></script>
-  <script src="app.js?v=8.1.0"></script>
-  <script src="coach.js?v=8.1.0"></script>
-  <script src="ui-compact.js?v=8.1.0"></script>
+  <script src="data.js?v=8.2.0"></script>
+  <script src="engine.js?v=8.2.0"></script>
+  <script src="storage.js?v=8.2.0"></script>
+  <script src="app-core.js?v=8.2.0"></script>
+  <script src="app-onboarding.js?v=8.2.0"></script>
+  <script src="app-review.js?v=8.2.0"></script>
+  <script src="app-home.js?v=8.2.0"></script>
+  <script src="app-solid.js?v=8.2.0"></script>
+  <script src="app-tools.js?v=8.2.0"></script>
+  <script src="app.js?v=8.2.0"></script>
+  <script src="coach.js?v=8.2.0"></script>
+  <script src="app-ux.js?v=8.2.0"></script>
+  <script src="ui-compact.js?v=8.2.0"></script>
 </body>
 </html>

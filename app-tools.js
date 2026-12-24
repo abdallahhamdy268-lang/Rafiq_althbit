@@ -152,8 +152,36 @@ const TIMER_MODES = {
   solid: { total: 10 * 60, phases: [{ start: 0, end: 600, name: 'تثبيت القديم — سرد سريع', hint: 'اقرأ ٤ إلى ٥ أوجه غيباً بسرعة متوازنة لتنشيط الذاكرة طويلة المدى (١٠ دقائق)' }] }
 };
 
-let timerMode = 'doctor', timerRemaining = TIMER_MODES.doctor.total, timerEndAt = null, timerInterval = null, lastPhaseIdx = 0;
+let timerMode = 'doctor', timerDurationMin = 12, timerStopwatch = false, timerStopwatchElapsed = 0, timerStartedAt = null, timerManualPhaseIdx = 0;
+let timerRemaining = TIMER_MODES.doctor.total, timerEndAt = null, timerInterval = null, lastPhaseIdx = 0;
 let sharedAudioCtx = null, wakeLockSentinel = null;
+
+function buildDynamicDoctorPhases(totalMin) {
+  const mins = Math.max(4, Math.min(90, Math.round(Number(totalMin) || 12)));
+  const totalSec = mins * 60;
+  const p1 = Math.max(60, Math.round((totalSec * 0.15) / 30) * 30);
+  const p2 = Math.max(120, Math.round((totalSec * 0.45) / 30) * 30);
+  const p3 = Math.max(60, Math.round((totalSec * 0.25) / 30) * 30);
+  const p4 = Math.max(60, totalSec - (p1 + p2 + p3));
+  const fmtM = (s) => {
+    const m = s / 60;
+    return Number.isInteger(m) ? `${m} د` : `${m.toFixed(1)} د`;
+  };
+  return {
+    total: p1 + p2 + p3 + p4,
+    phases: [
+      { start: 0, end: p1, short: `١. كشف (${fmtM(p1)})`, name: 'المرحلة ١: الكشف بالقلم الرصاص', hint: `اقرأ الوجه نظراً بصوت مسموع وعلّم على الآيات المتفلتة فقط (${fmtM(p1)})` },
+      { start: p1, end: p1 + p2, short: `٢. تقوية (${fmtM(p2)})`, name: 'المرحلة ٢: تقوية الآيات المتفلتة فقط', hint: `كرّر كل آية معلّم عليها ٥ مرات واربطها بما قبلها وما بعدها (${fmtM(p2)})` },
+      { start: p1 + p2, end: p1 + p2 + p3, short: `٣. اختبار (${fmtM(p3)})`, name: 'المرحلة ٣: الاختبار الغيبي والتصحيح السريع', hint: `سمّع الوجه غيباً ولا ترجع للبداية لو وقفت — صحّح وأكمل (${fmtM(p3)})` },
+      { start: p1 + p2 + p3, end: p1 + p2 + p3 + p4, short: `٤. قفلة (${fmtM(p4)})`, name: 'المرحلة ٤: القفلة النظيفة', hint: `تسميعة أخيرة متصلة من أول الوجه لآخره ثم انتقل للوجه التالي (${fmtM(p4)})` }
+    ]
+  };
+}
+
+function getActiveTimerConfig() {
+  if (timerMode === 'doctor') return buildDynamicDoctorPhases(timerDurationMin);
+  return TIMER_MODES[timerMode] || TIMER_MODES.doctor;
+}
 
 function ensureAudioContext() {
   try {
@@ -196,17 +224,102 @@ function releaseWakeLock() {
   }
 }
 
-function openTimerModal(mode = 'doctor') { if (!timerInterval) setTimerMode(mode); openModal('timerModal'); }
+function openTimerModal(mode = 'doctor') {
+  if (!timerInterval) {
+    if (state.doctorPrefs) {
+      timerDurationMin = Number(state.doctorPrefs.durationMin) || 12;
+      timerStopwatch = !!state.doctorPrefs.stopwatch;
+    }
+    setTimerMode(mode);
+  }
+  openModal('timerModal');
+}
+
+function syncDoctorPresetsUI() {
+  const row = document.getElementById('doctorPresetsRow');
+  if (row) row.style.display = timerMode === 'doctor' ? 'flex' : 'none';
+  document.querySelectorAll('#doctorPresetsRow [data-dmin]').forEach((b) => {
+    b.classList.toggle('active', !timerStopwatch && Number(b.dataset.dmin) === timerDurationMin);
+  });
+  const swBtn = document.getElementById('doctorStopwatchBtn');
+  if (swBtn) swBtn.classList.toggle('active', !!timerStopwatch);
+  const custIn = document.getElementById('doctorCustomMinInput');
+  if (custIn && document.activeElement !== custIn) custIn.value = timerDurationMin;
+  const extBtn = document.getElementById('timerExtendBtn');
+  if (extBtn) extBtn.style.display = timerStopwatch ? 'none' : 'inline-flex';
+  const nextBtn = document.getElementById('timerNextPhaseBtn');
+  if (nextBtn) nextBtn.style.display = timerMode === 'doctor' ? 'inline-flex' : 'none';
+}
+
+function setDoctorDuration(mins) {
+  const val = Math.max(4, Math.min(90, parseInt(mins, 10) || 12));
+  timerDurationMin = val;
+  timerStopwatch = false;
+  if (state.doctorPrefs) { state.doctorPrefs.durationMin = val; state.doctorPrefs.stopwatch = false; saveState(); }
+  setTimerMode('doctor');
+}
+
+function toggleStopwatchMode(forceOn) {
+  timerStopwatch = typeof forceOn === 'boolean' ? forceOn : !timerStopwatch;
+  if (state.doctorPrefs) { state.doctorPrefs.stopwatch = timerStopwatch; saveState(); }
+  setTimerMode(timerMode);
+}
+
+function extendTimerByMinutes(addMin = 5) {
+  if (timerStopwatch) return;
+  const addSec = addMin * 60;
+  timerRemaining += addSec;
+  if (timerEndAt) timerEndAt += addSec * 1000;
+  if (timerMode === 'doctor') timerDurationMin = Math.min(90, timerDurationMin + addMin);
+  if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+  renderTimer();
+  showToast(`تمت إضافة ${addMin} دقائق بهدوء ✓`);
+}
+
+function nextTimerPhase() {
+  if (timerMode !== 'doctor') return;
+  const cfg = getActiveTimerConfig();
+  if (timerStopwatch) {
+    timerManualPhaseIdx = (timerManualPhaseIdx + 1) % cfg.phases.length;
+    playChime();
+    if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+    renderTimer();
+    return;
+  }
+  const elapsed = Math.max(0, cfg.total - timerRemaining);
+  let curIdx = cfg.phases.findIndex((p) => elapsed >= p.start && elapsed < p.end);
+  if (curIdx === -1) curIdx = cfg.phases.length - 1;
+  if (curIdx < cfg.phases.length - 1) {
+    const nextPhase = cfg.phases[curIdx + 1];
+    timerRemaining = Math.max(1, cfg.total - nextPhase.start);
+    if (timerEndAt) timerEndAt = Date.now() + timerRemaining * 1000;
+    lastPhaseIdx = curIdx + 1;
+    playChime();
+    if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+    renderTimer();
+  } else {
+    timerRemaining = 0;
+    if (timerInterval) tickTimer();
+    else { updateTimerDoneActionUI(); renderTimer(); }
+  }
+}
 
 function setTimerMode(mode) {
-  clearInterval(timerInterval); timerInterval = null; timerEndAt = null; releaseWakeLock();
-  timerMode = mode; timerRemaining = TIMER_MODES[mode].total; lastPhaseIdx = 0;
+  clearInterval(timerInterval); timerInterval = null; timerEndAt = null; timerStartedAt = null; releaseWakeLock();
+  timerMode = mode;
+  const cfg = getActiveTimerConfig();
+  timerRemaining = cfg.total;
+  timerStopwatchElapsed = 0;
+  timerManualPhaseIdx = 0;
+  lastPhaseIdx = 0;
   document.getElementById('modeDoctor').classList.toggle('active', mode === 'doctor');
   document.getElementById('modeLink').classList.toggle('active', mode === 'link');
   document.getElementById('modeSolid').classList.toggle('active', mode === 'solid');
   document.getElementById('doctorPhasePills').style.display = mode === 'doctor' ? 'grid' : 'none';
-  document.getElementById('timerDoneActionWrap').style.display = 'none';
+  document.getElementById('timerDoneActionWrap').style.display = timerStopwatch ? 'block' : 'none';
+  if (timerStopwatch) updateTimerDoneActionUI();
   document.getElementById('timerStartBtn').textContent = 'ابدأ الجلسة';
+  syncDoctorPresetsUI();
   renderTimer();
 }
 
@@ -226,6 +339,12 @@ function updateTimerDoneActionUI() {
 }
 
 function tickTimer() {
+  if (timerStopwatch) {
+    if (!timerStartedAt) return;
+    timerStopwatchElapsed = Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
+    renderTimer();
+    return;
+  }
   if (!timerEndAt) return;
   const secsLeft = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
   timerRemaining = secsLeft;
@@ -234,6 +353,7 @@ function tickTimer() {
     document.getElementById('timerStartBtn').textContent = 'ابدأ من جديد';
     updateTimerDoneActionUI();
     playChime();
+    if (typeof triggerHaptic === 'function') triggerHaptic('gold');
     const doneMsg = timerMode === 'doctor' ? 'انتهت جلسة مراجعة الوجه! يمكنك اعتماده الآن ✓'
       : (timerMode === 'link' ? 'انتهت جلسة ربط الجديد! يمكنك تقييمها في صندوق التثبيت ✓' : 'انتهت جلسة تثبيت القديم! بارك الله في وقتك ✓');
     sendSafeSystemNotification('رفيق التثبيت', doneMsg);
@@ -245,12 +365,18 @@ function tickTimer() {
 function toggleTimer() {
   ensureAudioContext();
   if (timerInterval) {
-    tickTimer(); clearInterval(timerInterval); timerInterval = null; timerEndAt = null; releaseWakeLock();
+    tickTimer(); clearInterval(timerInterval); timerInterval = null; timerEndAt = null; timerStartedAt = null; releaseWakeLock();
     document.getElementById('timerStartBtn').textContent = 'استكمال';
   } else {
-    if (timerRemaining <= 0) timerRemaining = TIMER_MODES[timerMode].total;
-    document.getElementById('timerDoneActionWrap').style.display = 'none';
-    timerEndAt = Date.now() + timerRemaining * 1000;
+    const cfg = getActiveTimerConfig();
+    if (timerStopwatch) {
+      timerStartedAt = Date.now() - timerStopwatchElapsed * 1000;
+      updateTimerDoneActionUI();
+    } else {
+      if (timerRemaining <= 0) timerRemaining = cfg.total;
+      document.getElementById('timerDoneActionWrap').style.display = 'none';
+      timerEndAt = Date.now() + timerRemaining * 1000;
+    }
     document.getElementById('timerStartBtn').textContent = 'إيقاف مؤقت';
     acquireWakeLock();
     timerInterval = setInterval(tickTimer, 500);
@@ -259,9 +385,10 @@ function toggleTimer() {
 }
 
 function resetTimer() {
-  clearInterval(timerInterval); timerInterval = null; timerEndAt = null; releaseWakeLock();
-  timerRemaining = TIMER_MODES[timerMode].total; lastPhaseIdx = 0;
-  document.getElementById('timerDoneActionWrap').style.display = 'none';
+  clearInterval(timerInterval); timerInterval = null; timerEndAt = null; timerStartedAt = null; releaseWakeLock();
+  const cfg = getActiveTimerConfig();
+  timerRemaining = cfg.total; timerStopwatchElapsed = 0; timerManualPhaseIdx = 0; lastPhaseIdx = 0;
+  document.getElementById('timerDoneActionWrap').style.display = timerStopwatch ? 'block' : 'none';
   document.getElementById('timerStartBtn').textContent = 'ابدأ الجلسة';
   renderTimer();
 }
@@ -286,24 +413,73 @@ function approveTimerPage() {
 }
 
 function renderTimer() {
-  const mins = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
-  const secs = String(timerRemaining % 60).padStart(2, '0');
-  document.getElementById('timerClock').textContent = `${mins}:${secs}`;
-  const cfg = TIMER_MODES[timerMode];
-  const elapsed = cfg.total - timerRemaining;
-  let pIdx = cfg.phases.findIndex((p) => elapsed >= p.start && elapsed < p.end);
-  if (pIdx === -1) pIdx = cfg.phases.length - 1;
-  if (timerInterval && pIdx !== lastPhaseIdx) { lastPhaseIdx = pIdx; playChime(); }
+  const displaySecs = timerStopwatch ? timerStopwatchElapsed : timerRemaining;
+  const mins = String(Math.floor(displaySecs / 60)).padStart(2, '0');
+  const secs = String(displaySecs % 60).padStart(2, '0');
+  const clockEl = document.getElementById('timerClock');
+  if (clockEl) clockEl.textContent = `${mins}:${secs}`;
+  const cfg = getActiveTimerConfig();
+  let pIdx = 0;
+  if (timerStopwatch) {
+    pIdx = Math.min(timerManualPhaseIdx, cfg.phases.length - 1);
+  } else {
+    const elapsed = Math.max(0, cfg.total - timerRemaining);
+    pIdx = cfg.phases.findIndex((p) => elapsed >= p.start && elapsed < p.end);
+    if (pIdx === -1) pIdx = cfg.phases.length - 1;
+    if (timerInterval && pIdx !== lastPhaseIdx) { lastPhaseIdx = pIdx; playChime(); }
+  }
   const phase = cfg.phases[pIdx];
-  document.getElementById('timerPhaseName').textContent = phase.name;
-  document.getElementById('timerPhaseHint').textContent = phase.hint;
+  document.getElementById('timerPhaseName').textContent = timerStopwatch ? `${phase.name} (وقت مفتوح)` : phase.name;
+  document.getElementById('timerPhaseHint').textContent = timerStopwatch ? 'خذ وقتك كاملاً وانتقل للمرحلة التالية متى شئت بدون ضغط.' : phase.hint;
   if (timerMode === 'doctor') {
     document.querySelectorAll('#doctorPhasePills .phase-pill').forEach((el, i) => {
+      if (cfg.phases[i] && cfg.phases[i].short) el.textContent = timerStopwatch ? cfg.phases[i].short.replace(/\s*\([^)]*\)/, '') : cfg.phases[i].short;
       el.classList.remove('current', 'passed');
       if (i < pIdx) el.classList.add('passed');
       else if (i === pIdx) el.classList.add('current');
     });
   }
+  syncDoctorPresetsUI();
+}
+
+// ================= v8.2 ACCESSIBILITY & COMFORT SETTINGS =================
+function setFontScale(scale) {
+  if (!['normal', 'large', 'xlarge'].includes(scale)) return;
+  state.profile.fontScale = scale;
+  applyUxPreferences();
+  saveState();
+  renderUxSettingsUI();
+  showToast('تم تحديث حجم الخط ✓');
+}
+
+function toggleHapticsSetting(checked) {
+  state.profile.haptics = !!checked;
+  saveState();
+  if (checked && typeof triggerHaptic === 'function') triggerHaptic('tap');
+}
+
+function toggleAmbientTimeSetting(checked) {
+  state.profile.ambientTime = !!checked;
+  applyUxPreferences();
+  saveState();
+}
+
+function toggleCalmHintsSetting(checked) {
+  state.profile.calmHints = !!checked;
+  applyUxPreferences();
+  saveState();
+}
+
+function renderUxSettingsUI() {
+  const p = state.profile || {};
+  const scale = p.fontScale || 'normal';
+  document.querySelectorAll('[data-fscale]').forEach((b) => b.classList.toggle('active', b.dataset.fscale === scale));
+  const hEl = document.getElementById('settingHapticsToggle');
+  if (hEl) hEl.checked = p.haptics !== false;
+  const aEl = document.getElementById('settingAmbientToggle');
+  if (aEl) aEl.checked = !!p.ambientTime;
+  const cEl = document.getElementById('settingCalmHintsToggle');
+  if (cEl) cEl.checked = !!p.calmHints;
 }
 
 document.addEventListener('visibilitychange', () => {

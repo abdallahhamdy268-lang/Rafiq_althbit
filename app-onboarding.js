@@ -402,12 +402,21 @@ function completeOnboardingSave(shouldRebuildJuz) {
 // ================= STREAK WITH GRACE DAY =================
 function touchStreak() {
   const t = todayStr();
+  if (typeof triggerHaptic === 'function') triggerHaptic('tap');
   if (state.streak.lastDate === t) return;
   if (!state.streak.lastDate) { state.streak.count = 1; state.streak.lastDate = t; return; }
   const diff = diffDaysFromToday(t, state.streak.lastDate);
-  if (diff === 1) {
+  if (diff <= 0) return;
+  // حساب الأيام الفائتة غير المشمولة بوضع الإجازة / العذر
+  const pausedSet = new Set(Array.isArray(state.pauseDays) ? state.pauseDays : []);
+  let missedUnpaused = 0;
+  for (let i = 1; i < diff; i++) {
+    const dCheck = addDaysStr(state.streak.lastDate, i);
+    if (!pausedSet.has(dCheck)) missedUnpaused++;
+  }
+  if (missedUnpaused === 0) {
     state.streak.count += 1;
-  } else if (diff === 2) {
+  } else if (missedUnpaused === 1) {
     const lastGrace = state.streak.graceUsedDate;
     const graceDiff = lastGrace ? diffDaysFromToday(t, lastGrace) : 99;
     if (graceDiff >= SR_CONFIG.streakGraceWindowDays) {

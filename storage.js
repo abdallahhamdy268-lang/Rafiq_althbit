@@ -39,8 +39,17 @@ function getEmptyState() {
       dailyMin: 45,
       studyStyle: 'solo',
       maqraaDays: ['mon', 'thu'],
-      pagesPerSession: 1
+      pagesPerSession: 1,
+      fontScale: 'normal',
+      haptics: true,
+      ambientTime: false,
+      calmHints: false
     },
+    pauseMode: { active: false, startedAt: '', reason: '' },
+    pauseDays: [],
+    goldenDays: [],
+    goalNudge: { dismissedDate: '', lastAcceptedDate: '' },
+    doctorPrefs: { mode: 'doctor', durationMin: 12, stopwatch: false },
     activeRevJuzNum: null,
     activeNewSurahNum: null,
     surahNewProgress: {},
@@ -84,7 +93,12 @@ function normalizeV7State(raw) {
     surahAyahProgress: raw.surahAyahProgress || {},
     completedSurahsSolid: Array.isArray(raw.completedSurahsSolid) ? raw.completedSurahsSolid : [],
     reminders: (raw.reminders || []).map((r) => ({ lastNotifiedDate: '', ...r })),
-    busyTasksDone: raw.busyTasksDone || { t1: false, t2: false }
+    busyTasksDone: raw.busyTasksDone || { t1: false, t2: false },
+    pauseMode: { ...empty.pauseMode, ...(raw.pauseMode || {}) },
+    pauseDays: Array.isArray(raw.pauseDays) ? raw.pauseDays : [],
+    goldenDays: Array.isArray(raw.goldenDays) ? raw.goldenDays : [],
+    goalNudge: { ...empty.goalNudge, ...(raw.goalNudge || {}) },
+    doctorPrefs: { ...empty.doctorPrefs, ...(raw.doctorPrefs || {}) }
   };
   if (!merged.weekStartedAt) merged.weekStartedAt = todayStr();
   if (!merged.profile.level) merged.profile.level = getEffectiveLevel(merged.profile);
@@ -96,7 +110,8 @@ function migrateState(old) {
   const today = todayStr();
   if (!old || typeof old !== 'object') return getEmptyState();
   // إذا كانت البيانات أصلاً من الجيل السابع وبها 30 جزءاً مكتملة البنية، نستخدم الاستعادة النظيفة مباشرة
-  if (String(old.version || '').startsWith('7') && Array.isArray(old.juzList) && old.juzList.length === 30) {
+  const _maj = String(old.version || '').split('.')[0];
+  if ((_maj === '7' || _maj === '8') && Array.isArray(old.juzList) && old.juzList.length === 30) {
     return normalizeV7State(old);
   }
 
