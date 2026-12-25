@@ -1,0 +1,1475 @@
+/* ============================================================================
+ * Rafiq Al-Tathbit — v10.1 Responsive Split-View + 4 Distinct Moods
+ * 2 Morning Moods (Golden Dawn + Oasis Daylight) & 2 Evening Moods (Royal Night + Twilight)
+ * Zero clipped edges on any screen size!
+ * ============================================================================ */
+
+:root, [data-mood="night"] {
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-xl: 22px;
+  --radius-lg: 15px;
+  --radius-md: 11px;
+  --radius-pill: 999px;
+
+  /* Evening 1: Celestial Night Sky Blue (سماء الليل — الأزرق السماوي الليلي) */
+  --bg-page: #071226;
+  --bg-stage: radial-gradient(circle at 50% 16%, #132c59 0%, #0a1936 55%, #040b1a 100%);
+  --panel-bg: rgba(8, 20, 42, 0.96);
+  --surface: rgba(16, 35, 69, 0.80);
+  --surface-strong: rgba(11, 25, 51, 0.97);
+  --surface-subtle: rgba(186, 224, 255, 0.06);
+  --border: rgba(147, 197, 253, 0.22);
+  --border-strong: rgba(246, 213, 134, 0.48);
+  --shadow: 0 18px 44px rgba(2, 6, 18, 0.52);
+
+  --ink: #f1f6fc;
+  --ink-muted: #9cb6d6;
+  --emerald: #38bdf8;
+  --emerald-bright: #7dd3fc;
+  --emerald-soft: rgba(56, 189, 248, 0.16);
+  --gold: #e5b34c;
+  --gold-bright: #f6d586;
+  --gold-soft: rgba(246, 213, 134, 0.18);
+  --amber: #f59e0b;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --backdrop: rgba(3, 9, 22, 0.74);
+  --stage-fade: rgba(7, 18, 38, 0.88);
+  --mote-rgb: 186, 230, 253;
+  --island-frame: transparent;
+  --btn-primary-bg: linear-gradient(135deg, #f6d586, #d9a036);
+  --btn-primary-ink: #0b172c;
+  --btn-primary-shadow: 0 8px 20px rgba(229, 179, 76, 0.28);
+  --khatim-bg: linear-gradient(135deg, #f6d586, #e5b34c);
+  --khatim-ink: #0b172c;
+  --view-active-bg: linear-gradient(135deg, #f6d586, #e5b34c);
+  --view-active-ink: #0b172c;
+  --progress-bg: linear-gradient(90deg, #38bdf8, #f6d586);
+  --tab-active-bg: rgba(56, 189, 248, 0.18);
+  --tab-active-ink: #7dd3fc;
+  --done-bg: rgba(56, 189, 248, 0.16);
+  --done-ink: #7dd3fc;
+  --done-border: rgba(125, 211, 252, 0.48);
+}
+
+/* Evening 2: Warm Twilight Dusk (سكون الغسق) */
+[data-mood="twilight"] {
+  --bg-page: #1b1224;
+  --bg-stage: radial-gradient(circle at 50% 16%, #4a2542 0%, #241630 58%, #130b1c 100%);
+  --panel-bg: rgba(27, 18, 36, 0.96);
+  --surface: rgba(48, 29, 58, 0.78);
+  --surface-strong: rgba(35, 22, 46, 0.97);
+  --surface-subtle: rgba(255, 214, 170, 0.065);
+  --border: rgba(245, 182, 132, 0.24);
+  --border-strong: rgba(252, 206, 148, 0.52);
+  --shadow: 0 20px 48px rgba(8, 4, 14, 0.52);
+
+  --ink: #fdf4ec;
+  --ink-muted: #cfb5c4;
+  --emerald: #26c2b0;
+  --emerald-bright: #5eead4;
+  --emerald-soft: rgba(94, 234, 212, 0.15);
+  --gold: #f0ae64;
+  --gold-bright: #ffd08f;
+  --gold-soft: rgba(255, 208, 143, 0.18);
+  --stage-fade: rgba(27, 18, 36, 0.88);
+  --mote-rgb: 255, 208, 143;
+  --island-frame: rgba(255, 208, 143, 0.25);
+  --btn-primary-bg: linear-gradient(135deg, #fb923c, #e16b5a);
+  --btn-primary-ink: #1c0f16;
+  --btn-primary-shadow: 0 8px 22px rgba(249, 115, 22, 0.30);
+  --khatim-bg: linear-gradient(135deg, #fda4af, #f59e0b);
+  --khatim-ink: #23111c;
+  --view-active-bg: linear-gradient(135deg, #fb923c, #e16b5a);
+  --view-active-ink: #1c0f16;
+  --progress-bg: linear-gradient(90deg, #f472b6, #fb923c);
+  --tab-active-bg: rgba(251, 146, 60, 0.18);
+  --tab-active-ink: #fdba74;
+  --done-bg: rgba(167, 139, 250, 0.18);
+  --done-ink: #ddd6fe;
+  --done-border: rgba(196, 181, 253, 0.5);
+}
+
+/* Morning 1: Golden Dawn (الفجر الذهبي — صباحي ١) */
+[data-mood="dawn"] {
+  --bg-page: #f5ecdc;
+  --bg-stage: radial-gradient(circle at 50% 14%, #fff8ea 0%, #f3e4c6 58%, #e5cda2 100%);
+  --panel-bg: rgba(255, 250, 240, 0.96);
+  --surface: rgba(255, 252, 245, 0.86);
+  --surface-strong: rgba(255, 253, 248, 0.98);
+  --surface-subtle: rgba(160, 120, 56, 0.08);
+  --border: rgba(176, 134, 68, 0.26);
+  --border-strong: rgba(18, 138, 120, 0.45);
+  --shadow: 0 14px 36px rgba(92, 66, 28, 0.14);
+
+  --ink: #1b2d26;
+  --ink-muted: #5f6f66;
+  --emerald: #0f8a78;
+  --emerald-bright: #0d9488;
+  --emerald-soft: rgba(15, 138, 120, 0.12);
+  --gold: #b87e22;
+  --gold-bright: #c98b24;
+  --gold-soft: rgba(201, 139, 36, 0.15);
+  --amber: #c2781a;
+  --danger: #c04238;
+  --danger-soft: rgba(192, 66, 56, 0.12);
+  --backdrop: rgba(32, 26, 16, 0.46);
+  --stage-fade: rgba(245, 236, 220, 0.9);
+  --mote-rgb: 201, 139, 36;
+  --island-frame: rgba(201, 139, 36, 0.35);
+  --btn-primary-bg: linear-gradient(135deg, #0f766e, #115e59);
+  --btn-primary-ink: #fffdf8;
+  --btn-primary-shadow: 0 8px 18px rgba(15, 118, 110, 0.26);
+  --khatim-bg: linear-gradient(135deg, #b45309, #d97706);
+  --khatim-ink: #fffdf8;
+  --view-active-bg: linear-gradient(135deg, #0f766e, #115e59);
+  --view-active-ink: #fffdf8;
+  --progress-bg: linear-gradient(90deg, #0f766e, #d97706);
+  --tab-active-bg: rgba(217, 119, 6, 0.16);
+  --tab-active-ink: #92400e;
+  --done-bg: rgba(15, 118, 110, 0.12);
+  --done-ink: #0f766e;
+  --done-border: rgba(15, 118, 110, 0.42);
+}
+
+/* Morning 2: Oasis Daylight (ضحى الواحة — صباحي ٢) */
+[data-mood="oasis_day"] {
+  --bg-page: #e8f5f2;
+  --bg-stage: radial-gradient(circle at 50% 14%, #f7fffe 0%, #d9f0ec 56%, #bce2dc 100%);
+  --panel-bg: rgba(249, 254, 253, 0.96);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-strong: rgba(255, 255, 255, 0.98);
+  --surface-subtle: rgba(15, 118, 110, 0.07);
+  --border: rgba(20, 148, 138, 0.24);
+  --border-strong: rgba(15, 118, 110, 0.48);
+  --shadow: 0 14px 36px rgba(14, 72, 66, 0.13);
+
+  --ink: #102a29;
+  --ink-muted: #4b6e6c;
+  --emerald: #0d9488;
+  --emerald-bright: #0f766e;
+  --emerald-soft: rgba(13, 148, 136, 0.13);
+  --gold: #b58228;
+  --gold-bright: #c48e2c;
+  --gold-soft: rgba(196, 142, 44, 0.15);
+  --amber: #c2781a;
+  --danger: #c04238;
+  --danger-soft: rgba(192, 66, 56, 0.12);
+  --backdrop: rgba(12, 36, 34, 0.44);
+  --stage-fade: rgba(232, 245, 242, 0.9);
+  --mote-rgb: 13, 148, 136;
+  --island-frame: rgba(13, 148, 136, 0.32);
+  --btn-primary-bg: linear-gradient(135deg, #0284c7, #0d9488);
+  --btn-primary-ink: #ffffff;
+  --btn-primary-shadow: 0 8px 18px rgba(2, 132, 199, 0.25);
+  --khatim-bg: linear-gradient(135deg, #0284c7, #0369a1);
+  --khatim-ink: #ffffff;
+  --view-active-bg: linear-gradient(135deg, #0284c7, #0d9488);
+  --view-active-ink: #ffffff;
+  --progress-bg: linear-gradient(90deg, #0284c7, #14b8a6);
+  --tab-active-bg: rgba(2, 132, 199, 0.14);
+  --tab-active-ink: #0369a1;
+  --done-bg: rgba(13, 148, 136, 0.13);
+  --done-ink: #0f766e;
+  --done-border: rgba(13, 148, 136, 0.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.45s var(--ease-calm), color 0.35s var(--ease-calm);
+}
+
+button, input, select { font-family: inherit; color: inherit; }
+.ic { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.btn-ic { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Slim Responsive Top Bar ---------- */
+.topbar {
+  min-height: 56px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 30;
+}
+
+.brand-group, .topbar-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-bright));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title { font-size: 14.5px; font-weight: 800; line-height: 1.15; }
+.brand-sub { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; }
+
+.points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--emerald-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--emerald-bright);
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.khatim-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--btn-primary-bg);
+  border: 1px solid #fae1a4;
+  color: #13201c;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mood-pill:hover { border-color: var(--gold-bright); }
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* ---------- RESPONSIVE SPLIT-VIEW (Zero Clipped Edges!) ---------- */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(290px, 345px) minmax(0, 1fr);
+  height: calc(100vh - 56px);
+  width: 100%;
+  overflow: hidden;
+  transition: grid-template-columns 0.3s var(--ease-calm);
+}
+
+.workspace-split.panel-collapsed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.workspace-split.panel-collapsed .side-plan-panel {
+  border: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-plan-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+  min-width: 0;
+  z-index: 20;
+  transition: opacity 0.25s var(--ease-calm);
+}
+
+.panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-tab.active {
+  background: var(--tab-active-bg);
+  border-color: var(--border-strong);
+  color: var(--tab-active-ink);
+}
+
+.tab-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  padding: 0 4px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--gold-bright);
+  color: #13201c;
+  font-size: 9px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.side-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 13px 22px;
+}
+
+/* ---------- Live World Stage (100% Full Width & Unclipped!) ---------- */
+.journey-stage {
+  position: relative;
+  background: var(--bg-stage);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#ambient-motes-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.stage-controls {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, var(--stage-fade) 0%, transparent 100%);
+}
+
+.view-switcher {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+}
+
+.view-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view-btn.active {
+  background: var(--khatim-bg);
+  color: var(--khatim-ink);
+}
+
+.legend-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.leg-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+}
+.leg-mastered { border-color: var(--gold-bright); color: var(--gold-bright); }
+.leg-building { border-color: var(--emerald-bright); color: var(--emerald-bright); }
+.leg-restore { border-color: var(--amber); color: var(--amber); }
+.leg-virgin { color: var(--ink-muted); }
+
+/* ---------- Winding Journey Map (Always Fits Inside Stage!) ---------- */
+.journey-map-host {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 16px 54px;
+  scroll-behavior: smooth;
+}
+
+.journey-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.journey-svg-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.station-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.25s var(--ease-calm);
+}
+
+.station-node:hover { transform: translate(-50%, -54%) scale(1.06); z-index: 12; }
+
+.station-art-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  animation: floatGentle 4.8s ease-in-out infinite;
+}
+
+.station-node:nth-child(even) .station-art-wrap { animation-delay: -2.2s; }
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.island-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  transition: filter 0.35s var(--ease-calm), transform 0.35s var(--ease-calm);
+}
+
+.station-node.is-active .station-pill {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px var(--gold-soft), 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.station-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.station-status-tag { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: var(--radius-pill); }
+.st-mastered { background: var(--gold-soft); color: var(--gold-bright); border: 1px solid var(--border-strong); }
+.st-seedling, .st-building { background: var(--emerald-soft); color: var(--emerald-bright); border: 1px solid var(--border-strong); }
+.st-fading { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+.st-ruined { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.45); }
+.st-virgin { background: var(--surface-subtle); color: var(--ink-muted); border: 1px solid var(--border); }
+
+/* ---------- Hero Close-Up Floating Island Showcase ---------- */
+
+[hidden], .journey-map-host[hidden], .hero-island-host[hidden] { display: none !important; }
+
+.hero-island-host {
+  position: relative;
+  z-index: 6;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px 24px;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.hero-diorama-wrap {
+  width: min(290px, 58vw);
+  height: min(290px, 58vw);
+  position: relative;
+  margin-bottom: 10px;
+  animation: floatGentle 4.6s ease-in-out infinite;
+}
+
+.hero-meta-card {
+  width: min(420px, 100%);
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Cards, Grids, Buttons & Inputs ---------- */
+.card { padding: 12px 13px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); margin-bottom: 9px; }
+.card-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+.sheet-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+
+.option-card {
+  text-align: right;
+  padding: 11px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.option-card.selected { background: var(--emerald-soft); border-color: var(--emerald-bright); }
+.option-card .opt-head { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pill-btn.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+.btn-primary, .btn-gold, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn-primary, .btn-gold { background: var(--btn-primary-bg); color: #13201c; }
+.btn-secondary { background: var(--surface); border-color: var(--border); color: var(--ink); }
+
+.field-input, .field-select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  outline: none;
+}
+
+.surah-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--border); margin-bottom: 6px; }
+.progress-track { height: 6px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; margin-top: 5px; }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--progress-bg); }
+.stage-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 9px 0 4px; }
+.stage-seg { height: 6px; border-radius: 99px; background: var(--surface-subtle); border: 1px solid var(--border); }
+.stage-seg.filled { background: var(--progress-bg); border-color: transparent; }
+
+/* ---------- Weekly Habit Matrix ---------- */
+.habits-hero { display: flex; align-items: center; gap: 11px; padding: 11px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--emerald-soft), var(--gold-soft)); border: 1px solid var(--border); margin-bottom: 10px; }
+.habit-ring-wrap { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.habit-ring-wrap svg { transform: rotate(-90deg); }
+.habit-ring-bg { stroke: var(--border); fill: none; stroke-width: 6; }
+.habit-ring-fg { stroke: var(--gold-bright); fill: none; stroke-width: 6; stroke-linecap: round; }
+.habit-ring-val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+
+.habit-matrix { width: 100%; border-collapse: separate; border-spacing: 0 5px; }
+.habit-matrix th { font-size: 10px; color: var(--ink-muted); padding: 3px 1px; text-align: center; }
+.habit-matrix th:first-child { text-align: right; padding-right: 5px; }
+.habit-matrix th.is-today { color: var(--gold-bright); }
+.habit-matrix td { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5px 2px; text-align: center; }
+.habit-matrix td:first-child { border-right: 1px solid var(--border); border-radius: 0 9px 9px 0; text-align: right; padding: 5px 7px; font-size: 11px; font-weight: 700; }
+.habit-matrix td:last-child { border-left: 1px solid var(--border); border-radius: 9px 0 0 9px; }
+.h-cell-btn { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--surface-subtle); display: inline-grid; place-items: center; cursor: pointer; }
+.h-cell-btn.checked { background: var(--emerald-bright); border-color: var(--emerald-bright); color: #fff; }
+
+/* ---------- Modals & Forest Focus Session ---------- */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 14px; background: var(--backdrop); backdrop-filter: blur(10px); }
+.drawer-backdrop.open { display: flex; }
+.sheet { width: min(600px, 100%); max-height: min(88vh, 740px); overflow-y: auto; padding: 18px 20px; border-radius: var(--radius-xl); background: var(--surface-strong); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.sheet-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.sheet-title { margin: 0; font-size: 17.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+
+.forest-stage-wrap { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px; }
+.forest-ring { position: relative; width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--gold-bright); background: radial-gradient(circle, var(--emerald-soft) 0%, transparent 72%); display: grid; place-items: center; }
+.forest-ring img { width: 116px; height: 116px; }
+.forest-timer-digits { font-size: 22px; font-weight: 800; color: var(--gold-bright); margin-top: 7px; }
+
+.juz-picker-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+.juz-pill { height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 11px; font-weight: 800; cursor: pointer; }
+.juz-pill.strong { background: var(--emerald-soft); border-color: var(--emerald-bright); color: var(--emerald-bright); }
+
+#toast-bar { position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 95; padding: 8px 16px; border-radius: var(--radius-pill); background: var(--surface-strong); border: 1px solid var(--gold-bright); box-shadow: var(--shadow); font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.25s var(--ease-calm); }
+#toast-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Narrow / Tablet / Mobile Clean Fit ---------- */
+@media (max-width: 900px) {
+  .workspace-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 46% 54%;
+  }
+  .workspace-split.panel-collapsed {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 0px;
+  }
+  .journey-stage { order: 1; border-bottom: 1px solid var(--border); }
+  .side-plan-panel { order: 2; border-left: none; }
+  .brand-sub, .streak-pill, .legend-pills { display: none; }
+  .station-art-wrap { width: 88px; height: 88px; }
+}
+
+@media (max-width: 560px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .points-pill span { font-size: 10.5px; }
+}
+
+/* ---------- v11.0 Full-App Mood Consistency & 3-Stage Session Polish ---------- */
+.btn-primary {
+  background: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-ink) !important;
+  box-shadow: var(--btn-primary-shadow);
+}
+.khatim-cta {
+  background: var(--khatim-bg) !important;
+  color: var(--khatim-ink) !important;
+}
+.view-btn.active {
+  background: var(--view-active-bg) !important;
+  color: var(--view-active-ink) !important;
+}
+.panel-tab.active {
+  background: var(--tab-active-bg) !important;
+  color: var(--tab-active-ink) !important;
+}
+.progress-fill, .stage-seg.filled {
+  background: var(--progress-bg) !important;
+}
+
+.session-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.step-pill {
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.step-pill.active {
+  background: var(--tab-active-bg);
+  border-color: var(--border-strong);
+  color: var(--tab-active-ink);
+}
+.step-pill.done {
+  background: var(--done-bg);
+  border-color: var(--done-border);
+  color: var(--done-ink);
+}
+
+.impact-preview-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--done-bg);
+  border: 1px solid var(--done-border);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.celebration-card {
+  text-align: center;
+  padding: 18px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--done-border);
+}
+.celebration-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: var(--done-bg);
+  border: 2px solid var(--done-border);
+  color: var(--done-ink);
+  display: grid;
+  place-items: center;
+}
+
+.task-card.is-done, .surah-item.is-mastered {
+  border-color: var(--done-border);
+  background: var(--done-bg);
+}
+.done-badge, .surah-check-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--done-bg);
+  border: 1px solid var(--done-border);
+  color: var(--done-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.all-done-banner {
+  padding: 12px 13px;
+  border-radius: var(--radius-lg);
+  background: var(--done-bg);
+  border: 1px solid var(--done-border);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.station-art-wrap { position: relative; }
+.station-progress-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 2;
+}
+.spr-bg { fill: none; stroke: var(--border); stroke-width: 2.2; opacity: 0.45; }
+.spr-fg { fill: none; stroke-width: 3.4; stroke-linecap: round; transition: stroke-dashoffset 0.55s var(--ease-calm); }
+
+/* ---------- v12.0 Dual-Journey Switcher + Mood-Responsive Islands + Health/Gold Stars + Seasons ---------- */
+.journey-mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+.jm-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-calm);
+}
+.jm-btn.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+.khatim-pill {
+  background: var(--khatim-bg) !important;
+  color: var(--khatim-ink) !important;
+}
+
+/* Pure Transparent Floating Islands — Calibrated Lighting Per Mood (ZERO circles!) */
+[data-mood="night"] .island-img {
+  filter: brightness(0.96) contrast(1.06) drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+}
+[data-mood="twilight"] .island-img {
+  filter: sepia(0.18) saturate(1.26) brightness(1.04) hue-rotate(-14deg) drop-shadow(0 12px 22px rgba(251, 146, 60, 0.30));
+}
+[data-mood="dawn"] .island-img {
+  filter: brightness(1.18) saturate(1.16) sepia(0.09) contrast(1.03) drop-shadow(0 14px 18px rgba(160, 102, 24, 0.28));
+}
+[data-mood="oasis_day"] .island-img {
+  filter: brightness(1.22) contrast(1.04) saturate(1.10) hue-rotate(-6deg) drop-shadow(0 14px 18px rgba(13, 118, 110, 0.24));
+}
+
+/* Calm 60fps Luminous SVG Diamond Stars — Easy on the Eye (Health Green -> Mastery Gold) */
+.motion-stars-fx {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 6;
+}
+.motion-stars-fx .m-star {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.aura-star-svg { width: 100%; height: 100%; display: block; }
+.motion-stars-fx.is-health .m-star {
+  color: #34d399;
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.85)) drop-shadow(0 0 2px rgba(209, 250, 229, 0.9));
+  animation: calmHealthBreath 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.motion-stars-fx.is-gold .m-star {
+  color: #fde047;
+  filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.92)) drop-shadow(0 0 3px rgba(254, 249, 195, 0.95));
+  animation: calmGoldShimmer 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.motion-stars-fx .ms-1 { left: 6%;  bottom: 28%; width: 11px; height: 11px; animation-delay: 0.0s; }
+.motion-stars-fx .ms-2 { right: 8%; bottom: 32%; width: 14px; height: 14px; animation-delay: 1.1s; }
+.motion-stars-fx .ms-3 { left: 18%; top: 10%;    width: 15px; height: 15px; animation-delay: 2.2s; }
+.motion-stars-fx .ms-4 { right: 16%; top: 8%;    width: 12px; height: 12px; animation-delay: 3.3s; }
+.motion-stars-fx .ms-5 { left: 46%; top: 0%;     width: 13px; height: 13px; animation-delay: 0.6s; }
+.motion-stars-fx .ms-6 { left: 2%;  top: 44%;    width: 10px; height: 10px; animation-delay: 2.8s; }
+.motion-stars-fx .ms-7 { right: 2%; top: 46%;    width: 11px; height: 11px; animation-delay: 1.7s; }
+.motion-stars-fx .ms-8 { left: 48%; bottom: 8%;  width: 10px; height: 10px; animation-delay: 3.9s; }
+
+@keyframes calmHealthBreath {
+  0%, 100% { opacity: 0;    transform: translateY(5px)  scale(0.55); }
+  40%      { opacity: 0.92; transform: translateY(-4px) scale(1.05); }
+  75%      { opacity: 0.55; transform: translateY(-9px) scale(0.85); }
+}
+
+@keyframes calmGoldShimmer {
+  0%, 100% { opacity: 0.18; transform: translateY(2px)  scale(0.65); }
+  50%      { opacity: 1;    transform: translateY(-5px) scale(1.12); }
+}
+
+/* Nano 3D Seasonal Props Overlay (Ramadan Lanterns, Crescent, Eid al-Fitr & Eid al-Adha — All 4 Moods!) */
+.season-3d-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.season-prop {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  transition: filter 0.35s var(--ease-calm);
+}
+.season-lantern {
+  top: -6px;
+  width: 68px;
+  height: auto;
+  transform-origin: top center;
+  animation: lanternSway 6.8s ease-in-out infinite;
+}
+.sl-left  { left: 18px; }
+.sl-right { right: 18px; width: 58px; animation-delay: -3.2s; }
+.season-crescent {
+  top: 14px;
+  left: 50%;
+  width: 64px;
+  height: auto;
+  transform: translateX(-50%);
+  opacity: 0.92;
+  animation: crescentFloat 7.5s ease-in-out infinite;
+}
+.eid-adha-tint { filter: hue-rotate(-52deg) saturate(1.22); }
+
+/* Calibrated Seasonal 3D Lighting Across All 4 Moods */
+[data-mood="night"] .season-prop {
+  filter: brightness(1.06) drop-shadow(0 0 16px rgba(250, 204, 21, 0.45));
+}
+[data-mood="twilight"] .season-prop {
+  filter: brightness(1.08) saturate(1.16) drop-shadow(0 6px 16px rgba(251, 146, 60, 0.42));
+}
+[data-mood="dawn"] .season-prop {
+  filter: brightness(1.10) contrast(1.05) drop-shadow(0 8px 12px rgba(146, 94, 24, 0.28));
+}
+[data-mood="oasis_day"] .season-prop {
+  filter: brightness(1.08) contrast(1.06) drop-shadow(0 8px 12px rgba(13, 118, 110, 0.26));
+}
+[data-mood="night"] .eid-adha-tint { filter: hue-rotate(-52deg) saturate(1.25) brightness(1.06) drop-shadow(0 0 16px rgba(251, 191, 36, 0.45)); }
+[data-mood="dawn"] .eid-adha-tint, [data-mood="oasis_day"] .eid-adha-tint { filter: hue-rotate(-52deg) saturate(1.18) brightness(1.08) drop-shadow(0 8px 12px rgba(146, 94, 24, 0.28)); }
+
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-3.2deg); }
+  50%      { transform: rotate(3.2deg); }
+}
+@keyframes crescentFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50%      { transform: translateX(-50%) translateY(-7px); }
+}
+
+/* 7-Day Weekly Schedule Grid */
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+.week-day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.week-day-chip:hover { border-color: var(--gold-bright); transform: translateY(-1px); }
+
+.station-mini-bar {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 6;
+}
+.smb-fill { height: 100%; border-radius: 99px; transition: width 0.4s var(--ease-calm); }
+
+/* Seasonal Banner & Gentle Atmosphere */
+.season-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--gold-soft), var(--emerald-soft));
+  border: 1px solid var(--border-strong);
+  margin-bottom: 10px;
+}
+
+
+.habit-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 6px;
+  opacity: 0.75;
+}
+.habit-del-btn:hover { opacity: 1; background: var(--danger-soft); }
+
+/* === v14.0: 6-Stage Progressive Per-Juz Vitality + Calm Celebratory Fade + Weekly Presets & Brush === */
+.station-node[data-stage="oasis"] .island-img {
+  filter: saturate(calc(0.95 + var(--juz-intensity, 0.3) * 0.25)) brightness(calc(0.98 + var(--juz-intensity, 0.3) * 0.08));
+}
+.station-node[data-stage="village"] .island-img {
+  filter: saturate(calc(1.0 + var(--juz-intensity, 0.6) * 0.22)) brightness(calc(1.0 + var(--juz-intensity, 0.6) * 0.08)) drop-shadow(0 6px 14px rgba(20, 184, 166, 0.22));
+}
+.station-node[data-stage="near_mastered"] .island-img {
+  filter: saturate(1.12) brightness(1.04) drop-shadow(0 6px 18px rgba(246, 213, 134, 0.32));
+}
+.station-node[data-stage="mastered"] .island-img {
+  filter: saturate(1.16) brightness(1.06) drop-shadow(0 8px 22px rgba(246, 213, 134, 0.38));
+}
+.motion-stars-fx.is-celebrating .m-star {
+  animation: calmGoldCelebrate 5.4s cubic-bezier(0.37, 0, 0.63, 1) 1 forwards;
+}
+@keyframes calmGoldCelebrate {
+  0% { opacity: 0; transform: scale(0.55) translateY(6px); }
+  22% { opacity: 1; transform: scale(1.18) translateY(-4px); }
+  55% { opacity: 0.85; transform: scale(1.02) translateY(-2px); }
+  80% { opacity: 0.45; transform: scale(0.9) translateY(0px); }
+  100% { opacity: 0; transform: scale(0.6) translateY(2px); }
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.preset-btn {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.preset-btn:hover, .preset-btn.active {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+}
+.brush-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.brush-pill {
+  min-height: 30px;
+  padding: 3px 4px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.brush-pill.active[data-brush="hifz_review"] { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #34d399; }
+.brush-pill.active[data-brush="review_only"] { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #fbbf24; }
+.brush-pill.active[data-brush="sheikh"] { background: rgba(99, 102, 241, 0.2); border-color: #818cf8; color: #a5b4fc; }
+.brush-pill.active[data-brush="rest"] { background: rgba(148, 163, 184, 0.2); border-color: #94a3b8; color: #cbd5e1; }
+
+/* === v15.0: Full-Stage Calm Habits Sanctuary (Dedicated Space Separate from Mission/Station) === */
+.workspace-split.is-habits-mode {
+  grid-template-columns: 1fr !important;
+}
+.workspace-split.is-habits-mode .side-plan-panel {
+  display: none !important;
+}
+.habits-stage-host {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px 22px 48px;
+}
+.habits-sanctuary {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hab-hero-card {
+  background: linear-gradient(135deg, var(--emerald-soft), var(--gold-soft));
+  border-color: var(--border-strong);
+  padding: 16px 18px;
+}
+.hab-section-card {
+  padding: 16px 18px;
+}
+.hab-matrix-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.hab-matrix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.hab-matrix-row:last-child { border-bottom: none; }
+.hab-row-info {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.hab-row-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.hab-tag-auto {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  color: var(--emerald-bright);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.hab-tag-days {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+.hab-mini-act {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: 7px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hab-mini-act:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+.hab-mini-act.is-del:hover { border-color: #f87171; color: #f87171; }
+.hab-days-cols {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hab-day-col-hdr {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.hab-day-col-hdr.is-today {
+  color: var(--gold-bright);
+}
+.hab-cell {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.hab-cell:hover { transform: scale(1.06); border-color: var(--emerald-bright); }
+.hab-cell.is-today { box-shadow: 0 0 0 2px var(--gold-soft); border-color: var(--gold-bright); }
+.hab-cell.is-done {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #34d399;
+  color: #ffffff;
+}
+.hab-cell.is-off {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border);
+  color: var(--ink-muted);
+  opacity: 0.48;
+  cursor: default;
+}
+.hab-cell.is-off:hover { transform: none; border-color: var(--border); }
+.hab-cell.is-past {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--ink-muted);
+  opacity: 0.55;
+  cursor: default;
+}
+.hab-cell.is-auto-go {
+  background: var(--gold-soft);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+.hab-day-editor {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.hab-day-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hab-dpill {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hab-dpill.active {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-bright);
+  color: var(--emerald-bright);
+}
+@media (max-width: 640px) {
+  .habits-stage-host { padding: 12px 10px 36px; }
+  .hab-days-cols { grid-template-columns: repeat(7, 30px); gap: 4px; }
+  .hab-cell { width: 28px; height: 28px; border-radius: 8px; font-size: 11px; }
+}
+
+/* === v16.0: Live Interactive Spotlight Walkthrough Tour === */
+.tour-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: auto;
+}
+.tour-spotlight-box {
+  position: fixed;
+  border-radius: 14px;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 0 9999px rgba(4, 10, 15, 0.76), 0 0 22px rgba(246, 213, 134, 0.45);
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.tour-tooltip-card {
+  position: fixed;
+  z-index: 10000;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  transition: top 0.28s ease, left 0.28s ease;
+}
+.tour-step-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tour-title {
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+.tour-text {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+
+/* ---------- Living Real-Time Celestial Sky Atmosphere (v17.0) ---------- */
+body, .topbar, .side-panel, .journey-stage {
+  transition: background-color 1.1s ease, background 1.1s ease, color 0.6s ease, border-color 0.6s ease;
+}
+
+.celestial-sky-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  transition: opacity 1.1s ease, background 1.2s ease;
+}
+
+.celestial-sky-layer::before,
+.celestial-sky-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+/* Dawn: warm rising horizon sun glow */
+[data-mood="dawn"] .celestial-sky-layer::before {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(251, 191, 36, 0.34) 0%, rgba(245, 158, 11, 0.14) 24%, transparent 56%),
+    radial-gradient(ellipse at 50% 100%, rgba(253, 224, 71, 0.14) 0%, transparent 60%);
+}
+[data-mood="dawn"] .celestial-sky-layer::after {
+  background: linear-gradient(155deg, rgba(255, 247, 237, 0.25) 0%, transparent 48%);
+}
+
+/* Oasis Day: crisp high-sky sunlit clarity */
+[data-mood="oasis_day"] .celestial-sky-layer::before {
+  background:
+    radial-gradient(circle at 76% 10%, rgba(254, 240, 138, 0.42) 0%, rgba(56, 189, 248, 0.12) 28%, transparent 58%),
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.26) 0%, transparent 45%);
+}
+[data-mood="oasis_day"] .celestial-sky-layer::after {
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.22) 0%, transparent 42%);
+}
+
+/* Twilight / Maghrib: warm amber-violet sunset horizon */
+[data-mood="twilight"] .celestial-sky-layer::before {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(249, 115, 22, 0.24) 0%, rgba(217, 119, 6, 0.11) 26%, transparent 55%),
+    radial-gradient(ellipse at 80% 14%, rgba(167, 139, 250, 0.14) 0%, transparent 50%);
+}
+[data-mood="twilight"] .celestial-sky-layer::after {
+  background: linear-gradient(0deg, rgba(245, 158, 11, 0.11) 0%, transparent 38%);
+}
+
+/* Night: serene moonlit indigo glow & calm stars */
+[data-mood="night"] .celestial-sky-layer::before {
+  background:
+    radial-gradient(circle at 84% 15%, rgba(226, 232, 240, 0.16) 0%, rgba(148, 163, 184, 0.06) 18%, transparent 44%),
+    radial-gradient(ellipse at 20% 80%, rgba(56, 189, 248, 0.13) 0%, transparent 54%);
+}
+[data-mood="night"] .celestial-sky-layer::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 31% 11%, rgba(253, 230, 138, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 56% 16%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 72% 24%, rgba(255, 255, 255, 0.50), transparent),
+    radial-gradient(1.5px 1.5px at 89% 28%, rgba(253, 230, 138, 0.60), transparent),
+    radial-gradient(1.1px 1.1px at 42% 29%, rgba(255, 255, 255, 0.45), transparent);
+  opacity: 0.78;
+}
+
+.time-greeting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(255,255,255,0.04));
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.time-greeting-bar strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.time-season-pill {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(212, 168, 83, 0.14));
+  color: var(--accent, #d4a853);
+  white-space: nowrap;
+}
+
+
+/* ---------- Smart Offline Notification Preview Card (v18.0) ---------- */
+.notif-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+.notif-queue-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.notif-queue-item strong {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.notif-queue-time {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  background: var(--gold-soft);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
