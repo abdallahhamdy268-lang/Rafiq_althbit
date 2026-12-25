@@ -7,8 +7,8 @@
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#06261f",
-  "theme_color": "#06261f",
+  "background_color": "#071226",
+  "theme_color": "#071226",
   "icons": [
     {
       "src": "icon.svg",
